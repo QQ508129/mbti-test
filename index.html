@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>性格偏好小测试</title>
+<style>
+  :root{
+    --accent:#8a4b5c;
+    --text:#22201f;
+    --sub:#8a8582;
+    --line:#e9e5e2;
+    --bg:#fbfaf9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 18px);
+    display:flex;justify-content:center;
+  }
+  #app{width:100%;max-width:520px;padding-top:26px}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  h1{font-size:22px;font-weight:600;margin:0 0 8px;letter-spacing:.3px}
+  .lead{color:var(--sub);font-size:14px;line-height:1.75;margin:0 0 26px}
+  .note{color:var(--sub);font-size:12px;line-height:1.7;margin-top:18px}
+
+  input{
+    width:100%;padding:15px 16px;font-size:17px;color:var(--text);
+    border:1px solid var(--line);border-radius:12px;background:#fff;outline:none;
+    -webkit-appearance:none;
+  }
+  input:focus{border-color:var(--accent)}
+  label{display:block;font-size:13px;color:var(--sub);margin:0 0 8px}
+
+  button{font-family:inherit;cursor:pointer}
+  .primary{
+    width:100%;padding:16px;margin-top:14px;font-size:17px;font-weight:500;
+    color:#fff;background:var(--accent);border:none;border-radius:12px;
+  }
+  .primary:disabled{opacity:.35}
+  .plain{
+    width:100%;padding:15px;margin-top:10px;font-size:16px;color:var(--accent);
+    background:transparent;border:1px solid var(--line);border-radius:12px;
+  }
+
+  /* 答题 */
+  .top{display:flex;justify-content:space-between;align-items:center;
+       font-size:12px;color:var(--sub);margin-bottom:14px}
+  .bar{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:26px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+  .q{font-size:20px;line-height:1.65;font-weight:500;margin:0 0 28px;min-height:66px}
+  .opt{
+    display:block;width:100%;text-align:left;padding:18px;margin-bottom:12px;
+    font-size:16px;line-height:1.55;color:var(--text);
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+  }
+  .opt:active{border-color:var(--accent);background:#fdf7f8}
+  .opt.sel{border-color:var(--accent)}
+  .back{border:none;background:none;color:var(--sub);font-size:14px;padding:10px 0}
+
+  /* 结果 */
+  .type{font-size:52px;font-weight:600;letter-spacing:6px;text-align:center;
+        color:var(--accent);margin:6px 0 6px}
+  .who{text-align:center;color:var(--sub);font-size:13px;margin-bottom:24px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;
+       font-size:15px;line-height:1.75;background:#fff}
+  .tag{display:inline-block;font-size:12px;color:var(--accent);
+       border:1px solid var(--accent);border-radius:20px;padding:3px 10px;margin-bottom:10px}
+  .dim{margin:16px 0}
+  .dim .r{display:flex;justify-content:space-between;font-size:12.5px;
+          color:var(--sub);margin-bottom:7px}
+  .dim .r b{color:var(--text);font-weight:500}
+  .track{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--accent)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--sub);font-weight:400;font-size:12px}
+  .scroll{max-height:52vh;overflow:auto}
+  .link{border:none;background:none;color:var(--sub);font-size:12px;
+        text-decoration:underline;padding:0}
+  .muted{color:var(--sub);font-size:12.5px;line-height:1.7}
+  .toast{
+    position:fixed;left:50%;bottom:40px;transform:translateX(-50%);
+    background:rgba(34,32,31,.9);color:#fff;font-size:13.5px;padding:10px 18px;
+    border-radius:10px;opacity:0;transition:.25s;pointer-events:none;
+  }
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="s-start" class="screen on">
+    <h1>性格偏好小测试</h1>
+    <p class="lead">28 道题，大约 3 分钟。<br>每题选更像你的那个，第一反应最准。</p>
+    <label>姓名</label>
+    <input id="name" type="text" placeholder="请输入姓名" autocomplete="off">
+    <button class="primary" id="go" disabled>开始</button>
+    <p class="note">本测试用于班会自我探索，不是心理诊断，结果只作参考。</p>
+    <p style="text-align:right;margin-top:22px"><button class="link" id="admin">主持人</button></p>
+  </section>
+
+  <section id="s-quiz" class="screen">
+    <div class="top"><span id="no">1 / 28</span><span id="pct">0%</span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="q" id="qt"></p>
+    <button class="opt" data-v="0" id="oa"></button>
+    <button class="opt" data-v="1" id="ob"></button>
+    <button class="back" id="prev">上一题</button>
+  </section>
+
+  <section id="s-result" class="screen">
+    <div class="type" id="rt">----</div>
+    <div class="who" id="rw"></div>
+    <div class="box">
+      <span class="tag" id="rs"></span>
+      <div id="rd"></div>
+    </div>
+    <div class="box" id="rsd"></div>
+    <div id="rdim"></div>
+    <button class="primary" id="copy">复制结果发群里</button>
+    <button class="plain" id="next">下一位同学</button>
+  </section>
+
+  <section id="s-admin" class="screen">
+    <h1 style="font-size:18px">已收集</h1>
+    <p class="muted" id="ac">共 0 份</p>
+    <div class="scroll"><table>
+      <thead><tr><th>姓名</th><th>类型</th><th>社交</th></tr></thead>
+      <tbody id="ab"></tbody>
+    </table></div>
+    <button class="primary" id="exp">导出 CSV</button>
+    <button class="plain" id="clr">清空</button>
+    <button class="plain" id="back">返回</button>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var Q = [
+    ["周五晚上室友一句“走，吃火锅去”，你——", "走嘛走嘛，反正也没事", "算了算了，我懒得动", "EI"],
+    ["班里要出个人去跟老师对接，你——", "我去呗，反正也不费事", "让别人去吧，我不太想", "EI"],
+    ["一个人待一下午，你——", "闷得慌，想找个人唠两句", "挺好，正好歇歇", "EI"],
+    ["小组讨论的时候，你——", "边想边说，说着说着就清楚了", "先听，想好了再开口", "EI"],
+    ["碰见不太熟的同学，你——", "主动搭个话，“吃了没”", "点个头就过去了", "EI"],
+    ["热闹一天下来，你——", "越聊越来劲", "得自己安静会儿才缓过来", "EI"],
+
+    ["看完一部电影，你更想聊——", "剧情咋走的、镜头咋拍的", "它到底想说个啥", "SN"],
+    ["学个新软件，你——", "照着步骤一步步来", "先弄明白它是啥原理", "SN"],
+    ["出去玩，你——", "攻略做细，几点到哪儿都排好", "大概定个方向，到了再说", "SN"],
+    ["别人跟你讲件事，你更关心——", "到底发生了啥", "这事儿说明啥", "SN"],
+    ["你更容易注意到——", "眼前的东西哪儿变了", "这事儿往后会咋样", "SN"],
+    ["写实验报告，你更看重——", "数据准不准", "想法新不新", "SN"],
+
+    ["室友跟你吐槽老师，你——", "帮他想辙，该咋办", "先顺着他，“确实过分”", "TF"],
+    ["小组里有人拖后腿，你——", "直接说分工和时间", "先问问是不是遇上啥事了", "TF"],
+    ["做决定的时候，你更看重——", "哪个更在理", "哪个不伤人", "TF"],
+    ["被人说了一顿，你第一反应是——", "他说得对不对", "心里不得劲", "TF"],
+    ["朋友问“我这衣服好看不”（其实不咋样），你——", "直说，不好看", "拐个弯说", "TF"],
+    ["小组评优，你更倾向——", "谁干得多给谁", "大家都照顾到", "TF"],
+
+    ["期末复习，你——", "早早列个计划表", "考前那两天猛冲", "JP"],
+    ["作业快截止了，你——", "早就写完了", "最后一晚上赶", "JP"],
+    ["出去玩，你——", "提前把行程定死", "走哪儿算哪儿", "JP"],
+    ["手机相册、桌面，你——", "分门别类整整齐齐", "能找着就行", "JP"],
+    ["计划临时变了，你——", "有点闹心", "无所谓，正好", "JP"],
+    ["买东西，你——", "比价、列清单", "看上了就买", "JP"],
+
+    ["跟室友瞎聊，你——", "话匣子一开能聊到半夜", "多半是听着，偶尔接两句", "SOC"],
+    ["跟好朋友出去逛，你——", "一路说个不停", "更多是陪着走", "SOC"],
+    ["班里聚餐，一桌大多不太熟，你——", "主动找人搭话", "闷头吃，人家问才说", "STR"],
+    ["开学第一天，谁也不认识，你——", "主动去认识人", "等别人来找我", "STR"]
+  ];
+
+  var DESC = {
+    ISTJ:"务实、可靠，说到做到。喜欢把事情按规矩办妥，不太爱变来变去。",
+    ISFJ:"细心周到，记得住别人的喜好，习惯默默把事做好。",
+    INFJ:"敏感又有主见，看人很准，愿意为在意的人花很多心思。",
+    INTJ:"想得远，喜欢自己琢磨出一套方法，不喜欢被打断。",
+    ISTP:"动手能力强，遇事冷静，喜欢先试试再说。",
+    ISFP:"温和随性，对美的东西敏感，不喜欢被安排。",
+    INFP:"内心戏丰富，看重感受和意义，讨厌虚伪也讨厌被催。",
+    INTP:"爱琢磨原理，脑子转得快，话不多但想法多。",
+    ESTP:"反应快，敢冲，喜欢热闹和现场感，坐不住。",
+    ESFP:"气氛担当，情绪外放，和谁都能聊两句。",
+    ENFP:"热情、点子多，容易对新鲜事上头，也容易三分钟热度。",
+    ENTP:"爱抬杠也爱创新，脑子里的点子比手快。",
+    ESTJ:"组织力强，习惯把事情安排得明明白白。",
+    ESFJ:"会照顾人，重视关系和睦，是群体里的黏合剂。",
+    ENFJ:"有感染力，擅长鼓励别人，也容易累。",
+    ENTJ:"目标感强，喜欢拍板，做事讲究效率。"
+  };
+
+  var SDESC = {
+    "圈内发光型":"熟人面前是话痨，生人面前先观察。你的电量只在“自己人”面前打开——这不是慢热，是省电。",
+    "全场自来熟":"到哪儿都能开聊，社交电量足。场子冷下来的时候，最先热起来的一般是你。",
+    "安静观察者":"熟人局也不多话，但通常听得最认真。你不是没想法，是在等值得开口的时候。",
+    "场合切换型":"平时安静，一有责任在身就能立刻切到“社交模式”，属于被动启动型。"
+  };
+
+  var LAB = {EI:["E 外向","I 内向"],SN:["S 实感","N 直觉"],TF:["T 思考","F 情感"],JP:["J 判断","P 知觉"]};
+
+  var st = {name:"", i:0, ans:[]};
+  var $ = function(id){ return document.getElementById(id); };
+
+  function go(id){
+    var all = document.querySelectorAll(".screen");
+    for (var k=0;k<all.length;k++) all[k].classList.remove("on");
+    $(id).classList.add("on");
+    window.scrollTo(0,0);
+  }
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("on");
+    setTimeout(function(){ t.classList.remove("on"); }, 1600);
+  }
+
+  $("name").addEventListener("input", function(){
+    st.name = this.value.trim();
+    $("go").disabled = !st.name;
+  });
+  $("name").addEventListener("keydown", function(e){
+    if (e.key === "Enter" && st.name) $("go").click();
+  });
+
+  $("go").addEventListener("click", function(){
+    st.i = 0; st.ans = new Array(Q.length);
+    go("s-quiz"); draw();
+  });
+
+  function draw(){
+    var q = Q[st.i];
+    $("no").textContent = (st.i+1) + " / " + Q.length;
+    var p = Math.round(st.i / Q.length * 100);
+    $("pct").textContent = p + "%";
+    $("prog").style.width = p + "%";
+    $("qt").textContent = q[0];
+    $("oa").textContent = q[1];
+    $("ob").textContent = q[2];
+    $("oa").classList.toggle("sel", st.ans[st.i] === 0);
+    $("ob").classList.toggle("sel", st.ans[st.i] === 1);
+    $("prev").style.visibility = st.i === 0 ? "hidden" : "visible";
+  }
+
+  function pick(v){
+    st.ans[st.i] = v;
+    if (st.i < Q.length - 1){ st.i++; draw(); }
+    else finish();
+  }
+  $("oa").addEventListener("click", function(){ pick(0); });
+  $("ob").addEventListener("click", function(){ pick(1); });
+  $("prev").addEventListener("click", function(){
+    if (st.i > 0){ st.i--; draw(); }
+  });
+
+  function score(){
+    var c = {EI:[0,0],SN:[0,0],TF:[0,0],JP:[0,0],SOC:[0,0],STR:[0,0]};
+    for (var k=0;k<Q.length;k++) c[Q[k][3]][st.ans[k] ? 1 : 0]++;
+    var t = [
+      c.EI[0] >= c.EI[1] ? "E" : "I",
+      c.SN[0] >= c.SN[1] ? "S" : "N",
+      c.TF[0] >= c.TF[1] ? "T" : "F",
+      c.JP[0] >= c.JP[1] ? "J" : "P"
+    ].join("");
+    var soc = c.SOC[0] >= 2, str = c.STR[0] >= 2;
+    var social = soc ? (str ? "全场自来熟" : "圈内发光型")
+                     : (str ? "场合切换型" : "安静观察者");
+    return {c:c, type:t, social:social};
+  }
+
+  function finish(){
+    var r = score();
+    st.last = r;
+    $("rt").textContent = r.type;
+    $("rw").textContent = st.name + " 的结果";
+    $("rs").textContent = r.social;
+    $("rd").textContent = DESC[r.type] || "";
+    $("rsd").textContent = SDESC[r.social] || "";
+
+    var html = "", order = ["EI","SN","TF","JP"];
+    for (var k=0;k<order.length;k++){
+      var d = order[k], v = r.c[d], tot = v[0]+v[1];
+      var p = tot ? Math.round(v[0]/tot*100) : 50;
+      html += '<div class="dim"><div class="r"><span>' + LAB[d][0] + ' ' + p +
+        '%</span><b>' + (v[0]>=v[1] ? LAB[d][0].charAt(0) : LAB[d][1].charAt(0)) +
+        '</b><span>' + (100-p) + '% ' + LAB[d][1] + '</span></div>' +
+        '<div class="track"><i style="width:' + p + '%"></i></div></div>';
+    }
+    $("rdim").innerHTML = html;
+    go("s-result");
+    save(r);
+  }
+
+  $("copy").addEventListener("click", function(){
+    var r = st.last;
+    var line = st.name + "," + r.type + "," + r.social + "," +
+               st.ans.map(function(v){ return v ? "B" : "A"; }).join("");
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(line).then(function(){ toast("已复制，粘贴到群里即可"); },
+                                              function(){ fallback(line); });
+    } else fallback(line);
+  });
+  function fallback(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("已复制，粘贴到群里即可"); }
+    catch (e) { toast("复制失败，请手动记下：" + text); }
+    document.body.removeChild(ta);
+  }
+
+  $("next").addEventListener("click", function(){
+    st.name = ""; $("name").value = ""; $("go").disabled = true;
+    go("s-start"); $("name").focus();
+  });
+
+  /* ---- 存储 ---- */
+  var KEY = "mbti_v1";
+  function all(){ try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; } }
+  function save(r){
+    var a = all();
+    a.push({name: st.name, type: r.type, social: r.social,
+            ans: st.ans.slice(), time: new Date().toLocaleString("zh-CN")});
+    try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
+  }
+
+  /* ---- 主持 ---- */
+  $("admin").addEventListener("click", function(){ admin(); go("s-admin"); });
+  $("back").addEventListener("click", function(){ go("s-start"); });
+
+  function admin(){
+    var a = all(), b = $("ab");
+    $("ac").textContent = "共 " + a.length + " 份";
+    b.innerHTML = "";
+    for (var k = a.length - 1; k >= 0; k--){
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + esc(a[k].name) + "</td><td>" + a[k].type +
+                     "</td><td>" + a[k].social + "</td>";
+      b.appendChild(tr);
+    }
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(m){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m];
+    });
+  }
+
+  $("exp").addEventListener("click", function(){
+    var a = all();
+    if (!a.length){ toast("还没有答卷"); return; }
+    var head = ["姓名"];
+    for (var k=1;k<=Q.length;k++) head.push("Q"+k);
+    head.push("四字母","社交类型","时间");
+    var rows = [head.join(",")];
+    for (var i=0;i<a.length;i++){
+      var line = [a[i].name];
+      for (var j=0;j<Q.length;j++) line.push(a[i].ans[j] ? "B" : "A");
+      line.push(a[i].type, a[i].social, a[i].time);
+      rows.push(line.join(","));
+    }
+    var blob = new Blob(["\uFEFF" + rows.join("\r\n")], {type:"text/csv;charset=utf-8;"});
+    var url = URL.createObjectURL(blob);
+    var el = document.createElement("a");
+    el.href = url;
+    el.download = "MBTI答卷_" + new Date().toISOString().slice(0,10) + ".csv";
+    document.body.appendChild(el); el.click(); document.body.removeChild(el);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+  });
+
+  $("clr").addEventListener("click", function(){
+    if (!confirm("清空本机所有答卷？不可恢复。")) return;
+    localStorage.removeItem(KEY);
+    admin();
+  });
+})();
+</script>
+</body>
+</html>
